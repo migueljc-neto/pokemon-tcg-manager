@@ -32,6 +32,7 @@ Made while designing the system in Claude chats (Dec 2026). Each line: the decis
 - **/undo** reverses the latest Collection/deck change (not swaps).
 - **Home menu** shown after every completed action; `/help <command>` explains one command in depth.
 - **Confirm before every write**, read back after.
+- **In the CLI the Home menu drops the slashes** (`addSingle`, not `/addSingle`), since commands are typed as `pokemon-tcg-manager addSingle`. Otherwise the block is as in SPEC section 3. `help` still accepts a leading slash. (Dec 2026)
 
 ## Platform
 

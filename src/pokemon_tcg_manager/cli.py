@@ -10,13 +10,13 @@ app = typer.Typer(
     help="Manage a Pokémon TCG collection, decks and booster openings in your own Google Sheet.",
 )
 
-# Exactly the block from SPEC.md section 3.
+# The block from SPEC.md section 3, without the chat-style slashes (CLI decision).
 HOME_MENU = """\
 🏠 Home
-Cards: /addSingle · /addBooster · /remove · /trade · /find
-Decks: /addBuild · /addDeck · /upgrade · /deleteDeck
-Deck info: /check · /missing · /export
-Other: /stats · /undo · /help <command>"""
+Cards: addSingle · addBooster · remove · trade · find
+Decks: addBuild · addDeck · upgrade · deleteDeck
+Deck info: check · missing · export
+Other: stats · undo · help <command>"""
 
 # Every command named in the spec, in Home menu order.
 COMMANDS = [
@@ -54,7 +54,7 @@ def help_(
     if name not in COMMANDS:
         typer.echo(f"Unknown command: {command}. Commands: {', '.join(COMMANDS)}", err=True)
         raise typer.Exit(code=1)
-    typer.echo(f"/{name}: detailed help not written yet.")
+    typer.echo(f"{name}: detailed help not written yet.")
     typer.echo()
     typer.echo(HOME_MENU)
 

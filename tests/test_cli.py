@@ -14,13 +14,14 @@ def test_home_prints_spec_menu():
 def test_home_menu_names_every_command():
     for name in COMMANDS:
         if name != "home":
-            assert f"/{name}" in HOME_MENU
+            assert name in HOME_MENU
+    assert "/" not in HOME_MENU
 
 
 def test_help_known_command():
     result = runner.invoke(app, ["help", "addSingle"])
     assert result.exit_code == 0
-    assert "/addSingle" in result.output
+    assert "addSingle" in result.output
 
 
 def test_help_unknown_command():
