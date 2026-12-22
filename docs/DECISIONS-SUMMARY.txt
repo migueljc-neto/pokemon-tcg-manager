@@ -1,0 +1,64 @@
+POKEMON TCG MANAGER - MAJOR DECISIONS
+Summary as of 2026-12-21. Full list with reasons: docs/DECISIONS.md
+Items marked [2026-12-21] were decided on that date; the rest came from the original design.
+
+
+YOUR COLLECTION DATA
+- One row per card. Pokemon only stack when name, set and number all match.
+  Trainers and Energy stack by name, since any printing plays the same.
+- Reverse holos stack with the normal card, with a note in Notes.
+- A row is deleted when Owned reaches 0. The History tab keeps the record.
+- History logs every change to your collection, one row per card.
+- IDs are never reused: decks are 01, 02..., packs B001, B002...
+- The sheet carries a version number, so later updates can upgrade
+  existing sheets without losing data.
+
+
+DECKS
+- A deck tab is a recipe (card, needed, owned). Editing a deck never
+  changes your collection.
+- Status is automatic: "My deck" when you own every card, otherwise "WIP".
+  Decks share copies of cards.
+- Pokemon match on exact printing. Trainers and Energy match by name.
+- Legality is tracked separately from status.
+- Decks come in from export text (TCG Live or Limitless). Links come later.
+- upgrade keeps your last 10 tested card swaps on the deck tab.
+
+
+BOOSTERS
+- addBooster records the price you paid and what the pack was worth that
+  day, based on Cardmarket prices. That value is never updated.
+- Code cards are skipped; energy cards count.
+
+
+COMMANDS
+- Every change is shown to you first and needs your OK, then the app reads
+  the sheet back to check it.
+- remove takes 1 copy by default, or "all". It only warns if a deck would
+  become WIP.
+- trade takes any number given and any number received.
+- undo reverses the last collection or deck change.
+- The home menu appears after each action. "help <command>" explains one
+  command.
+
+
+PLATFORM AND GOOGLE
+- Your data lives in a Google Sheet in your own Drive.
+- It's a Python command-line app, with a windowed version maybe later.
+- [2026-12-21] The app only asks for the drive.file permission. It can only
+  touch files it created, and Google doesn't need to review it.
+- [2026-12-21] There is one Google Cloud project for the app, and its client
+  file ships inside the app.
+- [2026-12-21] The app stays in Testing. You add each user by hand, up to
+  100, and they sign in again every 7 days.
+- [2026-12-21] When a sign-in expires, the app simply opens the browser
+  sign-in again.
+- [2026-12-21] Your sign-in is saved in the system keychain, or in a private
+  file after a warning if there's no keychain.
+- [2026-12-21] The client file is never committed to git and is added when
+  the app is built.
+- [2026-12-21] The app finds your sheet by its saved ID, or by a hidden tag
+  in Drive. If it finds two tagged sheets, it asks you to pick one.
+- [2026-12-21] Tools: Python 3.14, uv, Typer, pytest and ruff. The package is
+  named pokemon_tcg_manager.
+- Reading cards from photos comes later.

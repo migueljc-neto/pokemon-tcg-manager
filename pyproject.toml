@@ -1,0 +1,39 @@
+[project]
+name = "pokemon-tcg-manager"
+version = "0.1.0"
+description = "Manage a Pokémon TCG collection, decks and booster openings in your own Google Sheet."
+readme = "README.md"
+authors = [
+    { name = "Miguel Neto" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "google-api-python-client>=2.204.1",
+    "google-auth>=2.63.7",
+    "google-auth-oauthlib>=1.6.0",
+    "keyring>=25.7.0",
+    "platformdirs>=4.16.0",
+    "typer>=0.29.5",
+]
+
+[project.scripts]
+pokemon-tcg-manager = "pokemon_tcg_manager:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
