@@ -60,7 +60,7 @@ Tabs: **Decks**, **Collection**, **Deck template**, one tab per deck, **Stats**,
   - Pokémon B14:D21, printings in J14:J21 (column J is a collapsed group)
   - Supporters F14:H18 · Tools F23:H23 · Items B26:D31 · Energy F28:H30
   - Titles (B12, F12, F21, B24, F26) show "Category · total".
-  - Owned formulas: Pokémon `=MAP(B14:B21,J14:J21,LAMBDA(c,k,SUMPRODUCT((Collection!A$2:A$1000=c)*ISNUMBER(FIND(";"&Collection!F$2:F$1000&" "&Collection!G$2:G$1000&";",";"&k&";"))*Collection!E$2:E$1000)))`; others `=MAP(<card range>,LAMBDA(c,SUMIF(Collection!A$2:A$1000,c,Collection!E$2:E$1000)))`.
+  - Owned formulas: Pokémon `=MAP(B14:B21,J14:J21,LAMBDA(c,k,SUMPRODUCT((Collection!A$2:A=c)*ISNUMBER(FIND(";"&Collection!F$2:F&" "&Collection!G$2:G&";",";"&k&";"))*Collection!E$2:E)))`; others `=MAP(<card range>,LAMBDA(c,SUMIF(Collection!A$2:A,c,Collection!E$2:E)))`.
   - If a cluster needs more rows, insert rows and extend **every** formula that covers it (titles, Owned, row 9 checks, C6, D6, C4). Keep two empty rows between clusters.
   - Swaps block: B34 "Swaps", header B35 (Date | In | Out), rows 36–45, newest first, "No swaps yet" until the first swap.
 
