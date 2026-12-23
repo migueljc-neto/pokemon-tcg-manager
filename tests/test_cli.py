@@ -31,3 +31,40 @@ def test_help_unknown_command():
 
 def test_command_names_are_case_sensitive():
     assert runner.invoke(app, ["Home"]).exit_code != 0
+
+
+# Interactive mode: no arguments opens a prompt that runs commands until exit.
+
+
+def test_interactive_runs_commands_until_exit():
+    result = runner.invoke(app, [], input="home\nexit\n")
+    assert result.exit_code == 0
+    assert result.output.count(HOME_MENU) == 2  # once at start, once from `home`
+    assert "Bye!" in result.output
+
+
+def test_interactive_unknown_command_keeps_session():
+    result = runner.invoke(app, [], input="Home\nhome\nquit\n")
+    assert result.exit_code == 0
+    assert "Unknown command: Home" in result.output
+    assert result.output.count(HOME_MENU) == 2
+
+
+def test_interactive_failing_command_keeps_session():
+    result = runner.invoke(app, [], input="help nope\nhelp\nhome\nexit\n")
+    assert result.exit_code == 0
+    assert "Unknown command: nope" in result.output
+    assert "Missing" in result.output
+    assert result.output.count(HOME_MENU) == 2
+
+
+def test_interactive_ignores_blank_lines_and_bad_quotes():
+    result = runner.invoke(app, [], input='\n   \nhelp "addSingle\nexit\n')
+    assert result.exit_code == 0
+    assert "Couldn't read that" in result.output
+
+
+def test_interactive_end_of_input_exits_cleanly():
+    result = runner.invoke(app, [], input="home\n")
+    assert result.exit_code == 0
+    assert "Bye!" in result.output

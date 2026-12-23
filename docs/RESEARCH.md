@@ -91,3 +91,31 @@ Work through these before writing app code. For each, record the answer, the sou
    - **Evidence:** Design proposal based on SPEC.md, DECISIONS.md and the answers above. Nothing to run.
    - **Implication:** Approved (see DECISIONS.md), with package name `pokemon_tcg_manager`.
    - **Checked:** 2026-12-21
+
+## Later stages
+
+Ideas that aren't in SPEC.md yet. Each needs a decision before any code.
+
+15. Showing a card's picture in the terminal, e.g. after `addSingle` ("is this the one?"), the cards pulled in `addBooster`, or in `find`. TCGdex gives each card an official image (`image` field + `/low.png` or `/high.png`).
+   - **Answer (proposal):** Use **`textual-image`** (0.14.4, Nov 2026, LGPL-3.0, Python ≥ 3.12). It needs only Pillow and Rich, and Typer already brings Rich. It works as a plain Rich renderable, with no Textual app needed:
+     ```python
+     from rich.console import Console
+     from textual_image.renderable import Image
+     Console().print(Image(pil_image_or_path, width=30))
+     ```
+     On import it asks the terminal what it supports and picks the best method:
+     - **Sixel** (sharp picture): Windows Terminal ≥ 1.22, and VS Code's terminal once `terminal.integrated.enableImages` is on.
+     - **Kitty graphics** (sharp picture): kitty.
+     - **Half-cell coloured blocks** everywhere else.
+     The old Windows Console (conhost/cmd window) isn't supported. Specific classes (`textual_image.renderable.sixel.Image`, `.halfcell.Image`, …) force a method. LGPL lets the app use it as a library under any licence; only changes to textual-image itself would have to be shared.
+     Rejected:
+     - **`rich-pixels`** 3.0.1 (MIT): coloured blocks only.
+     - **`term-image`** 0.7.3 (MIT): kitty and iTerm2 only (neither exists on Windows), no Rich integration, "limited" Windows support, and minor versions may break the API.
+     - **`pokemon-icat`**: a Rust CLI for bash, zsh and fish, not a library. It shows species sprites, not cards, and is GPL-3.0.
+   - **Evidence:** [textual-image on PyPI](https://pypi.org/project/textual-image/) and [GitHub](https://github.com/lnqs/textual-image): terminal support table, the Windows Terminal 1.22 note and the VS Code setting. Its known limits: "Beta", one maintainer, and very tall sixel images can be placed wrongly in Rich output. Also [term-image](https://pypi.org/project/term-image/), [rich-pixels](https://github.com/darrenburns/rich-pixels), [pokemon-icat](https://github.com/aflaag/pokemon-icat). **Ran** on this Windows 11 machine, Python 3.14, in a throwaway venv: all three install cleanly, and textual-image and rich-pixels depend only on `pillow` and `rich`. Drew TCGdex card `sv01-025` (245×337 low.png) at 30 columns: textual-image half-cell 5 ms (17 lines), sixel 46 ms; rich-pixels 8 ms. Windows Terminal here is 1.25. Whether the result looks good in Windows Terminal and VS Code still needs a look by eye. TCGdex `low.png` is a palette image: convert it to RGB/RGBA first, or Pillow warns.
+   - **Implication:** Would add `textual-image` (plus Pillow) as a dependency, and a "show card" step to the commands above. Still open:
+     - Which commands show pictures, and whether that should be optional (a setting or a `--no-images` flag)?
+     - Should card pictures be cached locally?
+     - Does this belong in SPEC.md?
+     Card **recognition** from photos (OpenCV + OCR) is a separate later stage.
+   - **Checked:** 2026-12-23

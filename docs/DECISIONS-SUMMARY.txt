@@ -45,6 +45,9 @@ COMMANDS
 PLATFORM AND GOOGLE
 - Your data lives in a Google Sheet in your own Drive.
 - It's a Python command-line app, with a windowed version maybe later.
+- [2026-12-22] You start the app once and type commands at its prompt,
+  like in the old chat, then type exit. Typing one command after the
+  app's name still works too.
 - [2026-12-21] The app only asks for the drive.file permission. It can only
   touch files it created, and Google doesn't need to review it.
 - [2026-12-21] There is one Google Cloud project for the app, and its client

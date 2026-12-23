@@ -32,12 +32,13 @@ Made while designing the system in Claude chats (Dec 2026). Each line: the decis
 - **/undo** reverses the latest Collection/deck change (not swaps).
 - **Home menu** shown after every completed action; `/help <command>` explains one command in depth.
 - **Confirm before every write**, read back after.
-- **In the CLI the Home menu drops the slashes** (`addSingle`, not `/addSingle`), since commands are typed as `pokemon-tcg-manager addSingle`. Otherwise the block is as in SPEC section 3. `help` still accepts a leading slash. (Dec 2026)
+- **In the CLI the Home menu drops the slashes** (`addSingle`, not `/addSingle`), since commands are typed at the app's prompt as `addSingle`. Otherwise the block is as in SPEC section 3. `help` still accepts a leading slash. (Dec 2026)
 
 ## Platform
 
 - **Google Sheets is the store** (not an offline Excel file): version history, access from any device, already working.
 - **Python CLI first**, GUI later.
+- **The CLI is an interactive app.** `pokemon-tcg-manager` with no arguments shows the Home menu and a `>` prompt, and the user types commands one after another, as in the old chat; `exit` or `quit` (or Ctrl+C) leaves. These two words exist only at the prompt and are not in the Home menu. A bad or failing command never ends the session. Run with a command (`pokemon-tcg-manager home`), the app does that one command and exits, which is useful for scripts. (Dec 2026)
 - **OAuth Desktop client + `drive.file` scope**; app creates the sheet itself.
 - **Scope is `drive.file` only.** It covers every Sheets call the app makes and is non-sensitive; `spreadsheets` is sensitive and would need verification. (Dec 2026)
 - **An expired or revoked sign-in (`invalid_grant`) means "sign in again"**, handled by reopening the browser sign-in, not shown as an error. Testing sign-ins expire after 7 days; production ones can be revoked or lapse after 6 months unused. (Dec 2026)

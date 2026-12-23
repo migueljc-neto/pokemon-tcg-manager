@@ -4,7 +4,7 @@ A command-line app that manages one person's Pokémon TCG collection, decks and 
 
 ## Status
 
-Project skeleton set up (uv, Typer, pytest, ruff); only `home` and a stub `help` exist. Run with `uv run pokemon-tcg-manager`, test with `uv run pytest`, lint with `uv run ruff check .` and `uv run ruff format .`. Next: the `drive.file` credentials test (RESEARCH.md Q3/Q6), then the remaining research questions (Q7–Q12).
+Project skeleton set up (uv, Typer, pytest, ruff); only `home` and a stub `help` exist. With no arguments the app is interactive (Home menu, `>` prompt, `exit` to leave); with a command it runs it once. Run with `uv run pokemon-tcg-manager` (or install it as a plain `pokemon-tcg-manager` command with `uv tool install --editable .`), test with `uv run pytest`, lint with `uv run ruff check .` and `uv run ruff format .`. Next: the `drive.file` credentials test (RESEARCH.md Q3/Q6), then the remaining research questions (Q7–Q12).
 
 ## Stack (decided)
 

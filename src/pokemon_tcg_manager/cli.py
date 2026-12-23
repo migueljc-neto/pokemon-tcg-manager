@@ -1,12 +1,18 @@
-"""Command-line entry point. Command names follow docs/SPEC.md exactly."""
+"""Command-line entry point. Command names follow docs/SPEC.md exactly.
 
+Run with no arguments, the app is interactive: it shows the Home menu and a
+prompt, and the user types commands until `exit`. Run with a command
+(`pokemon-tcg-manager home`), it does that command once and exits.
+"""
+
+import shlex
 import sys
 
 import typer
+from typer.main import get_command
 
 app = typer.Typer(
     add_completion=False,
-    no_args_is_help=True,
     help="Manage a Pokémon TCG collection, decks and booster openings in your own Google Sheet.",
 )
 
@@ -37,6 +43,54 @@ COMMANDS = [
     "help",
     "home",
 ]
+
+# Words that leave the interactive app. Not spec commands, so not in the Home menu.
+EXIT_WORDS = ("exit", "quit")
+
+PROMPT = "> "
+
+
+@app.callback(invoke_without_command=True)
+def start(ctx: typer.Context) -> None:
+    """Run with no command to open the interactive app."""
+    if ctx.invoked_subcommand is None:
+        run_interactive()
+
+
+def run_interactive() -> None:
+    """Read commands at a prompt and run them until the user leaves."""
+    command = get_command(app)
+    typer.echo(HOME_MENU)
+    typer.echo()
+    typer.echo(f"Type a command, or {EXIT_WORDS[0]} to quit.")
+    while True:
+        try:
+            line = input(PROMPT)
+        except (EOFError, KeyboardInterrupt):
+            typer.echo()
+            break
+        try:
+            args = shlex.split(line)
+        except ValueError as error:  # e.g. an unclosed quote
+            typer.echo(f"Couldn't read that: {error}", err=True)
+            continue
+        if not args:
+            continue
+        if args[0] in EXIT_WORDS:
+            break
+        if args[0] not in COMMANDS and not args[0].startswith("-"):
+            typer.echo(f"Unknown command: {args[0]}. Commands: {', '.join(COMMANDS)}", err=True)
+            continue
+        try:
+            command.main(args=args, prog_name="", standalone_mode=False)
+        except typer.Abort:
+            typer.echo("Cancelled.", err=True)
+        except typer.Exit:
+            pass
+        except typer.TyperException as error:  # usage errors such as a missing argument
+            format_message = getattr(error, "format_message", None)
+            typer.echo(format_message() if format_message else str(error), err=True)
+    typer.echo("Bye!")
 
 
 @app.command("home")
