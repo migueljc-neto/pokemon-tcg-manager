@@ -49,6 +49,9 @@ EXIT_WORDS = ("exit", "quit")
 
 PROMPT = "> "
 
+# The open sheet and Google clients for this interactive session (startup.Session).
+SESSION = None
+
 
 @app.callback(invoke_without_command=True)
 def start(ctx: typer.Context) -> None:
@@ -57,9 +60,38 @@ def start(ctx: typer.Context) -> None:
         run_interactive()
 
 
+def open_session():
+    """Sign in and open (or on first run, build) the collection sheet."""
+    # Imported here so one-shot `home` and `help` never load the Google libraries.
+    from pokemon_tcg_manager import startup
+
+    return startup.open_session(choose=choose_sheet, say=typer.echo)
+
+
+def choose_sheet(found):
+    """Two or more tagged sheets: the user picks one (DECISIONS.md)."""
+    typer.echo("More than one collection sheet was found in your Drive:")
+    for number, sheet in enumerate(found, start=1):
+        typer.echo(f"  {number}. {sheet.name} (last changed {sheet.modified[:10]})  {sheet.link}")
+    while True:
+        answer = typer.prompt(f"Which one is yours? (1-{len(found)})")
+        if answer.strip().isdigit() and 1 <= int(answer) <= len(found):
+            return found[int(answer) - 1]
+        typer.echo(f"Please type a number from 1 to {len(found)}.")
+
+
 def run_interactive() -> None:
     """Read commands at a prompt and run them until the user leaves."""
+    global SESSION
     command = get_command(app)
+    try:
+        SESSION = open_session()
+    except (KeyboardInterrupt, EOFError):
+        typer.echo("\nCancelled.", err=True)
+        raise typer.Exit(code=1) from None
+    except Exception as error:  # sign-in, network or sheet problems: say so plainly
+        typer.echo(f"Couldn't open your collection sheet: {error}", err=True)
+        raise typer.Exit(code=1) from None
     typer.echo(HOME_MENU)
     typer.echo()
     typer.echo(f"Type a command, or {EXIT_WORDS[0]} to quit.")

@@ -53,4 +53,6 @@ Made while designing the system in Claude chats (Dec 2026). Each line: the decis
 - **The client file is added into the package at build time**, never committed. It sits in the code folder as `src/pokemon_tcg_manager/client_secret.json`, ignored by git (`.gitignore` covers `client_secret*.json`); `uv_build` still includes it in the package (tested, RESEARCH.md Q13). (Dec 2026)
 - **Card recognition with OpenCV + OCR** is a later stage.
 - **Sheet found by a hidden Drive tag** (`appProperties`) when the local settings file has no sheet ID; if two tagged sheets exist, the user picks one (name, last changed, link) and the choice is remembered. Lets the same sheet be used from any computer. (Dec 2026)
+- **Interactive mode starts by signing in and finding the sheet**, the CLI's version of SPEC section 1 (start of every chat): saved sheet ID, else the Drive tag, else build a new sheet (first run only). Later starts just open the sheet; the browser opens only when the sign-in has expired. One-shot `home` and `help` don't sign in. (Dec 2026)
+- **No import from an older sheet.** The user has no sheet from the chat workflow, so the app always builds a fresh one. (Dec 2026)
 - **Tooling:** Python 3.14 (`requires-python >= 3.12`), uv with `uv_build`, Typer, pytest, ruff. Package name `pokemon_tcg_manager`, src layout as in RESEARCH.md Q14. (Dec 2026)

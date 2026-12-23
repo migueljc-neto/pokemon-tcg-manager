@@ -1,8 +1,44 @@
+import pytest
 from typer.testing import CliRunner
 
+from pokemon_tcg_manager import cli
 from pokemon_tcg_manager.cli import COMMANDS, HOME_MENU, app
+from pokemon_tcg_manager.google.drive import SheetFile
 
 runner = CliRunner()
+
+
+@pytest.fixture(autouse=True)
+def no_google(monkeypatch):
+    """Interactive mode signs in and opens the sheet first; tests skip that."""
+    monkeypatch.setattr(cli, "open_session", lambda: "session")
+
+
+def test_interactive_stops_when_the_sheet_cant_be_opened(monkeypatch):
+    def fail():
+        raise RuntimeError("no network")
+
+    monkeypatch.setattr(cli, "open_session", fail)
+    result = runner.invoke(app, [], input="home\nexit\n")
+    assert result.exit_code == 1
+    assert "Couldn't open your collection sheet: no network" in result.output
+    assert HOME_MENU not in result.output
+
+
+def test_one_shot_commands_dont_open_the_sheet(monkeypatch):
+    monkeypatch.setattr(cli, "open_session", lambda: pytest.fail("signed in"))
+    assert runner.invoke(app, ["home"]).exit_code == 0
+    assert runner.invoke(app, ["help", "home"]).exit_code == 0
+
+
+def test_choose_sheet_asks_until_a_valid_number(monkeypatch):
+    found = [
+        SheetFile("a", "Sheet", "2026-12-20T10:00:00Z", "https://a"),
+        SheetFile("b", "Sheet", "2026-12-21T10:00:00Z", "https://b"),
+    ]
+    answers = iter(["5", "x", "2"])
+    monkeypatch.setattr(cli.typer, "prompt", lambda text: next(answers))
+    assert cli.choose_sheet(found).id == "b"
 
 
 def test_home_prints_spec_menu():
