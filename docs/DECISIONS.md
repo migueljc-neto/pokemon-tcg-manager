@@ -10,6 +10,9 @@ Made while designing the system in Claude chats (Dec 2026). Each line: the decis
 - **History tab logs every Collection change**, one row per card (date-time, command, card, set, number, change, owned after, paid, notes).
 - **IDs are never reused.** Decks: 01, 02… Packs: B001, B002…
 - **Sheet version** in `Commands!C1` (`v1`); upgrades are applied by recipes so existing users' sheets can be migrated without losing data.
+- **The sheet is created with locale `en_GB` and time zone `Europe/Lisbon`**, like the reference sheet, whatever the user's account settings. The formulas use commas between arguments, and History times are in Lisbon time. Tested working through the API (RESEARCH.md Q7, Q8). (Dec 2026)
+- **The sheet builder copies the layout from the reference sheet**: its formulas, colours, merges, column group and charts are read once with `spreadsheets.get` and stored in the code as data, instead of being retyped from SPEC.md. Several formulas exist only in the reference sheet (RESEARCH.md Q7, Q8). (Dec 2026)
+- **Formulas read Collection to the end of the tab** (`Collection!A$2:A`, not `A$2:A$1000` or `A2:A500`), so there is no limit on how many cards the collection holds. This fixes the reference sheet's mix of 500- and 1000-row ranges. (Dec 2026)
 
 ## Decks
 
@@ -32,6 +35,8 @@ Made while designing the system in Claude chats (Dec 2026). Each line: the decis
 - **/undo** reverses the latest Collection/deck change (not swaps).
 - **Home menu** shown after every completed action; `/help <command>` explains one command in depth.
 - **Confirm before every write**, read back after.
+- **No `/prices` command.** The reference sheet's Commands tab lists `/prices (planned)`; it is left out of the app and of the sheet the app builds. (Dec 2026)
+- **The Commands tab is rewritten for the CLI app.** The reference sheet's text is instructions for Claude in a chat; the app's sheet gets a command reference written for `pokemon-tcg-manager` users instead. The sheet version stays in `Commands!C1`. (Dec 2026)
 - **In the CLI the Home menu drops the slashes** (`addSingle`, not `/addSingle`), since commands are typed at the app's prompt as `addSingle`. Otherwise the block is as in SPEC section 3. `help` still accepts a leading slash. (Dec 2026)
 
 ## Platform
